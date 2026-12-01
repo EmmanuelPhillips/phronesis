@@ -1,0 +1,16 @@
+# Databse implementation
+- Implemented SQLite as the application's initial persistence layer.
+- Created the database initialisation logic and defined tables for:
+  - Learners
+  - Skills
+  - Tasks
+  - Task-skill relationships
+  - Attempts
+  - Learner mastery
+- Implemented database connection management, including automatic directory creation and foreign key enforcement.
+- Created repository functions to handle database operations separately from the application interface.
+- Implemented functionality for creating learners, skills and tasks, retrieving tasks, recording attempts and retrieving learner progress.
+- Added functions to create and update mastery records.
+- Used parameterised SQL queries to avoid constructing database queries through string interpolation.
+- Implemented database seeding so that initial skills and exercises could be inserted without repeatedly duplicating existing records.
+- Wrote tests to check database initialisation, persistence and repository behaviour.

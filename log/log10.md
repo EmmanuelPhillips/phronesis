@@ -1,0 +1,23 @@
+# develop llm task generation pipeline
+- Initially explored integrating the OpenAI API to generate programming exercises.
+- Encountered a billing-related API error indicating that no credits were available.
+- Decided against introducing additional API costs and explored running a language model locally instead.
+- Installed Ollama through Homebrew.
+- Downloaded the qwen2.5-coder:7b model, approximately 4.7 GB in size.
+- Confirmed that the local Ollama service was running and accessible.
+- Installed the Python Ollama package into the project's virtual environment.
+- Replaced the initial OpenAI integration with a local Ollama implementation in llm_generator.py.
+- Defined a structured JSON schema describing the required exercise format.
+- Configured the model to generate:
+  - Exercise titles and descriptions.
+  - Python code.
+  - Expected output.
+  - Difficulty levels.
+  - Associated skill identifiers.
+  - Progressive hints.
+- Implemented input validation for generation requests, including topic, skill IDs, difficulty and requested exercise count.
+- Connected the LLM response to parse_generated_tasks() so that generated content passes through the existing validation pipeline.
+- Implemented a sample generation script in scripts/generate_sample.py.
+- Successfully ran the script using the actual local model.
+- Observed that Qwen could generate working programming exercises, including simple loops, stepped ranges and nested loops.
+Development consideration: Switching to local inference removed the dependency on paid API credits and allowed generation to take place locally. However, this also introduced reliance on local hardware resources and model performance.

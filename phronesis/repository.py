@@ -65,38 +65,50 @@ def create_skill(skill: Skill, db_path: Path = DATABASE_PATH) -> None:
 
 
 def create_task(task: Task, db_path: Path = DATABASE_PATH) -> None:
+    create_tasks([task], db_path)
+
+
+def create_tasks(
+    tasks: list[Task],
+    db_path: Path = DATABASE_PATH,
+) -> None:
     with closing(get_connection(db_path)) as connection:
-        connection.execute(
-            """
-            INSERT OR IGNORE INTO tasks (
-                id, title, description, code, task_type,
-                difficulty, expected_answer, hints_json
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                task.id,
-                task.title,
-                task.description,
-                task.code,
-                task.task_type,
-                task.difficulty,
-                task.expected_answer,
-                json.dumps(task.hints),
-            ),
-        )
+        try:
+            for task in tasks:
+                connection.execute(
+                    """
+                    INSERT INTO tasks (
+                        id, title, description, code, task_type,
+                        difficulty, expected_answer, hints_json
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        task.id,
+                        task.title,
+                        task.description,
+                        task.code,
+                        task.task_type,
+                        task.difficulty,
+                        task.expected_answer,
+                        json.dumps(task.hints),
+                    ),
+                )
 
-        for skill_id in task.skill_ids:
-            connection.execute(
-                """
-                INSERT OR IGNORE INTO task_skills (task_id, skill_id)
-                VALUES (?, ?)
-                """,
-                (task.id, skill_id),
-            )
+                for skill_id in task.skill_ids:
+                    connection.execute(
+                        """
+                        INSERT INTO task_skills (task_id, skill_id)
+                        VALUES (?, ?)
+                        """,
+                        (task.id, skill_id),
+                    )
 
-        connection.commit()
+            connection.commit()
 
+        except Exception:
+            connection.rollback()
+            raise
 
 def get_all_tasks(db_path: Path = DATABASE_PATH) -> list[Task]:
     with closing(get_connection(db_path)) as connection:
