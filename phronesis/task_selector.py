@@ -26,7 +26,6 @@ def select_next_task(
         attempt.task_id for attempt in attempts
     }
 
-    # Collect all skills represented by available tasks.
     skill_ids = sorted({
         skill_id
         for task in tasks
@@ -36,7 +35,6 @@ def select_next_task(
     if not skill_ids:
         return None
 
-    # Retrieve mastery estimates for each skill.
     mastery_levels = {}
 
     for skill_id in skill_ids:
@@ -51,8 +49,6 @@ def select_next_task(
             else 0.20
         )
 
-    # Find the weakest skill.
-    # Alphabetical ordering provides deterministic tie-breaking.
     weakest_skill = min(
         skill_ids,
         key=lambda skill_id: (
@@ -61,13 +57,11 @@ def select_next_task(
         ),
     )
 
-    # Find tasks associated with the weakest skill.
     matching_tasks = [
         task for task in tasks
         if weakest_skill in task.skill_ids
     ]
 
-    # Prefer tasks that haven't been attempted.
     uncompleted_tasks = [
         task for task in matching_tasks
         if task.id not in completed_task_ids
@@ -75,8 +69,15 @@ def select_next_task(
 
     if uncompleted_tasks:
         matching_tasks = uncompleted_tasks
+    else:
+        uncompleted_tasks = [
+            task for task in tasks
+            if task.id not in completed_task_ids
+        ]
 
-    # Select the easiest available matching task.
+        if uncompleted_tasks:
+            matching_tasks = uncompleted_tasks
+
     return min(
         matching_tasks,
         key=lambda task: (task.difficulty, task.id),

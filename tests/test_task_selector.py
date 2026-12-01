@@ -73,10 +73,10 @@ def test_selects_task_for_weakest_skill(tmp_path):
     assert selected.id == "task-conditionals"
 
 
-def test_prefers_uncompleted_tasks(tmp_path):
+def test_prefers_uncompleted_tasks_across_skills(tmp_path):
     db_path, learner = setup_database(tmp_path)
 
-    # Make loops the unambiguous weakest skill.
+    # Make loops the weakest skill.
     create_mastery(learner.id, "loops", 0.10, db_path)
     create_mastery(
         learner.id,
@@ -85,6 +85,7 @@ def test_prefers_uncompleted_tasks(tmp_path):
         db_path,
     )
 
+    # Complete the only loops task.
     attempt = Attempt(
         id="attempt-001",
         learner_id=learner.id,
@@ -99,10 +100,9 @@ def test_prefers_uncompleted_tasks(tmp_path):
 
     selected = select_next_task(learner.id, db_path)
 
-    # The only loops task has been completed.
-    # It should remain available as a fallback.
-    assert selected.id == "task-loops"
-
+    # The selector should move to an uncompleted task
+    # from another skill rather than repeat the loops task.
+    assert selected.id == "task-conditionals"
 
 def test_returns_none_when_no_tasks_exist(tmp_path):
     db_path = tmp_path / "test.db"

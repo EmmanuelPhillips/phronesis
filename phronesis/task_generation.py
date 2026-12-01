@@ -9,6 +9,7 @@ def parse_generated_tasks(
     response: str,
     valid_skill_ids: set[str],
     existing_task_ids: set[str] | None = None,
+    expected_difficulty: int | None = None,
 ) -> list[Task]:
     """
     Parse an LLM JSON response into validated Task objects.
@@ -85,6 +86,7 @@ def parse_generated_tasks(
             task,
             valid_skill_ids,
             existing_task_ids=known_ids,
+            expected_difficulty=expected_difficulty,
         )
 
         known_ids.add(task.id)

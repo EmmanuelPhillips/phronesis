@@ -143,23 +143,33 @@ class OllamaTaskGenerator:
                 options={"temperature": 0},
             )
 
-
             response_text = response.message.content
 
             if not response_text:
                 raise ValueError("The LLM returned an empty response.")
 
-            generated_tasks = parse_generated_tasks(
-                response_text,
-                valid_skill_ids,
-                existing_task_ids,
-            )
-
-            if len(generated_tasks) != remaining:
-                raise ValueError(
-                    f"Expected {remaining} tasks but received "
-                    f"{len(generated_tasks)}."
+            try:
+                generated_tasks = parse_generated_tasks(
+                    response_text,
+                    valid_skill_ids,
+                    existing_task_ids,
+                    expected_difficulty=difficulty,
                 )
+
+                if len(generated_tasks) != remaining:
+                    raise ValueError(
+                        f"Expected {remaining} tasks but received "
+                        f"{len(generated_tasks)}."
+                    )
+
+            except ValueError as error:
+                if "Expected difficulty" not in str(error):
+                    raise
+
+                rejection_feedback.append(
+                    f"Rejected generated response: {error}"
+                )
+                continue
 
             for task in generated_tasks:
                 result = verify_task(task)

@@ -14,6 +14,7 @@ def validate_generated_task(
     task: Task,
     valid_skill_ids: set[str],
     existing_task_ids: set[str] | None = None,
+    expected_difficulty: int | None = None,
 ) -> None:
     """
     Validate an LLM-generated task before it is stored.
@@ -55,6 +56,16 @@ def validate_generated_task(
         raise ValueError(
             f"Difficulty must be an integer between "
             f"{MIN_DIFFICULTY} and {MAX_DIFFICULTY}."
+        )
+
+    # Check that difficulty matches the requested level.
+    if (
+        expected_difficulty is not None
+        and task.difficulty != expected_difficulty
+    ):
+        raise ValueError(
+            f"Expected difficulty {expected_difficulty}, "
+            f"but received {task.difficulty}."
         )
 
     # Predict-output tasks require a code sample.

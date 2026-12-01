@@ -105,3 +105,23 @@ def test_task_without_hints_is_rejected():
 
     with pytest.raises(ValueError, match="at least one hint"):
         validate_generated_task(task, VALID_SKILLS)
+
+def test_requested_difficulty_mismatch_is_rejected():
+    task = make_task(difficulty=1)
+
+    with pytest.raises(ValueError, match="Expected difficulty 3"):
+        validate_generated_task(
+            task,
+            VALID_SKILLS,
+            expected_difficulty=3,
+        )
+
+
+def test_requested_difficulty_match_is_accepted():
+    task = make_task(difficulty=3)
+
+    validate_generated_task(
+        task,
+        VALID_SKILLS,
+        expected_difficulty=3,
+    )

@@ -250,3 +250,30 @@ def test_generation_fails_when_no_tasks_can_be_verified():
         )
 
     assert len(client.calls) == 2
+
+def test_wrong_difficulty_is_replaced():
+    incorrect_response = make_response(count=1)
+
+    correct_tasks = json.loads(make_response(count=1))
+    correct_tasks["tasks"][0]["difficulty"] = 3
+    correct_response = json.dumps(correct_tasks)
+
+    client = FakeClient([
+        incorrect_response,
+        correct_response,
+    ])
+
+    generator = OllamaTaskGenerator(client=client)
+
+    tasks = generator.generate_tasks(
+        topic="Python loops",
+        skill_ids=["code-tracing"],
+        valid_skill_ids=VALID_SKILLS,
+        difficulty=3,
+        count=1,
+        max_attempts=3,
+    )
+
+    assert len(tasks) == 1
+    assert len(client.calls) == 2
+    assert tasks[0].difficulty == 3
