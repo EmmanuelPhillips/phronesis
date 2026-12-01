@@ -88,10 +88,26 @@ class OllamaTaskGenerator:
         instructions = """
         You are an educational programming question generator.
 
-        Generate Python code-tracing questions for learners.
+        Generate Python code-tracing questions for beginner learners.
 
-        Requirements:
-        - Generate original questions, not trivial variations.
+        Supported Python syntax:
+        - Variable assignment and reassignment.
+        - Integer, float, boolean and string constants.
+        - Arithmetic operations: +, -, *, /, //, %.
+        - Comparison operators: ==, !=, <, <=, >, >=.
+        - Boolean operators: and, or, not.
+        - for loops using range().
+        - if statements.
+        - print() and range() function calls.
+
+        Strict restrictions:
+        - Do not use break or continue.
+        - Do not use while loops.
+        - Do not use functions, classes, imports or recursion.
+        - Do not use lists, dictionaries, tuples or sets.
+        - Do not use comprehensions or lambda expressions.
+        - Do not use file operations or external libraries.
+        - Only use the supported syntax listed above.
         - Every question must contain valid Python code.
         - Every expected_answer must exactly match stdout.
         - Use the requested difficulty level.
@@ -99,7 +115,10 @@ class OllamaTaskGenerator:
         - Each question should assess the supplied skills.
         - Provide two progressive hints without revealing the answer.
         - Keep questions unambiguous and suitable for beginners.
+        - Generate genuinely varied questions, not superficial
+          variations of the same exercise.
         """
+
 
         verified_tasks = []
         rejection_feedback = []
@@ -122,6 +141,12 @@ class OllamaTaskGenerator:
             Only generate predict_output tasks.
 
             Do not repeat questions from previous attempts.
+
+            IMPORTANT:
+            - Only use the Python syntax permitted in your original instructions.
+            - Do not use break or continue statements.
+            - Generate different code from previously rejected exercises.
+            - Pay attention to the verification feedback below.
 
             Previous verification feedback:
             {rejection_feedback}

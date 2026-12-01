@@ -277,3 +277,35 @@ def test_wrong_difficulty_is_replaced():
     assert len(tasks) == 1
     assert len(client.calls) == 2
     assert tasks[0].difficulty == 3
+
+def test_unsupported_syntax_is_included_in_retry_feedback():
+    invalid_response = make_response().replace(
+        '"code": "print(2 + 2)"',
+        '"code": "for i in range(3):\\n    break"',
+    )
+
+    valid_response = make_response()
+
+    client = FakeClient([
+        invalid_response,
+        valid_response,
+    ])
+
+    generator = OllamaTaskGenerator(client=client)
+
+    tasks = generator.generate_tasks(
+        topic="Python loops",
+        skill_ids=["loops"],
+        valid_skill_ids=VALID_SKILLS,
+        difficulty=1,
+        count=1,
+        max_attempts=3,
+    )
+
+    assert len(tasks) == 1
+    assert len(client.calls) == 2
+
+    retry_prompt = client.calls[1]["messages"][1]["content"]
+
+    assert "Break" in retry_prompt
+    assert "Do not use break" in retry_prompt
