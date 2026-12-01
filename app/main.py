@@ -13,6 +13,9 @@ from phronesis.seed import seed_database
 from phronesis.learner_service import update_learner_mastery
 from phronesis.task_selector import select_next_task
 from phronesis.evaluation import evaluate_task
+from phronesis.repository import get_all_skills
+
+from phronesis.generation_service import TaskGenerationService
 
 
 # --------------------------------------------------
@@ -37,6 +40,75 @@ if learner is None:
         learner_id=LEARNER_ID,
     )
 
+
+# --------------------------------------------------
+# AI exercise generation
+# --------------------------------------------------
+
+with st.sidebar:
+    st.header("Generate exercises")
+
+    skills = get_all_skills()
+
+    if not skills:
+        st.warning("No skills are currently available.")
+
+    else:
+        skill_names = {
+            skill.name: skill.id
+            for skill in skills
+        }
+
+        topic = st.text_input(
+            "Exercise topic",
+            placeholder="e.g. Python loops",
+        )
+
+        selected_skill = st.selectbox(
+            "Target skill",
+            options=list(skill_names.keys()),
+        )
+
+        difficulty = st.selectbox(
+            "Difficulty",
+            options=[1, 2, 3],
+        )
+
+        count = st.number_input(
+            "Number of exercises",
+            min_value=1,
+            max_value=5,
+            value=1,
+        )
+
+        if st.button("Generate exercises"):
+            if not topic.strip():
+                st.warning("Please enter a topic.")
+
+            else:
+                try:
+                    with st.spinner(
+                        "Generating and verifying exercises..."
+                    ):
+                        service = TaskGenerationService()
+
+                        generated_tasks = service.generate_and_save(
+                            topic=topic.strip(),
+                            skill_ids=[skill_names[selected_skill]],
+                            valid_skill_ids=set(skill_names.values()),
+                            difficulty=difficulty,
+                            count=count,
+                        )
+
+                    st.success(
+                        f"Successfully generated "
+                        f"{len(generated_tasks)} exercises!"
+                    )
+
+                except Exception as error:
+                    st.error(
+                        f"Exercise generation failed: {error}"
+                    )
 
 # --------------------------------------------------
 # Session state

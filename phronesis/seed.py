@@ -1,4 +1,9 @@
 from pathlib import Path
+from phronesis.repository import (
+    create_skill,
+    create_task,
+    get_all_tasks,
+)
 
 from phronesis.database import initialize_database
 from phronesis.models import Skill, Task
@@ -155,7 +160,6 @@ TASKS = [
     ),
 ]
 
-
 def seed_database(db_path: Path | None = None) -> None:
     if db_path is None:
         initialize_database()
@@ -165,10 +169,16 @@ def seed_database(db_path: Path | None = None) -> None:
     for skill in SKILLS:
         create_skill(skill, db_path) if db_path else create_skill(skill)
 
+    existing_tasks = (
+        get_all_tasks(db_path)
+        if db_path
+        else get_all_tasks()
+    )
+
+    existing_task_ids = {
+        task.id for task in existing_tasks
+    }
+
     for task in TASKS:
-        create_task(task, db_path) if db_path else create_task(task)
-
-
-if __name__ == "__main__":
-    seed_database()
-    print("Phronesis database seeded successfully.")
+        if task.id not in existing_task_ids:
+            create_task(task, db_path) if db_path else create_task(task)

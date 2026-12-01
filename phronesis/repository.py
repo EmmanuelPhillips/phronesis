@@ -63,6 +63,26 @@ def create_skill(skill: Skill, db_path: Path = DATABASE_PATH) -> None:
         )
         connection.commit()
 
+def get_all_skills(
+    db_path: Path = DATABASE_PATH,
+) -> list[Skill]:
+    with closing(get_connection(db_path)) as connection:
+        rows = connection.execute(
+            """
+            SELECT id, name, description
+            FROM skills
+            ORDER BY name
+            """
+        ).fetchall()
+
+    return [
+        Skill(
+            id=row["id"],
+            name=row["name"],
+            description=row["description"],
+        )
+        for row in rows
+    ]
 
 def create_task(task: Task, db_path: Path = DATABASE_PATH) -> None:
     create_tasks([task], db_path)
