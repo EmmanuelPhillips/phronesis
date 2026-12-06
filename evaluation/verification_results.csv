@@ -1,0 +1,19 @@
+test_case,expected_valid,actual_valid,passed,error
+Valid loop,True,True,True,
+Valid conditional,True,True,True,
+Valid variable assignment,True,True,True,
+Invalid Python syntax,False,False,True,"Generated code has invalid syntax: expected ':' (<unknown>, line 1)"
+Unsupported function,False,False,True,Unsupported Python syntax: Import
+Attempt to overwrite built-in,False,False,True,Cannot overwrite built-in name: print
+Incorrect expected answer,False,False,True,Expected output did not match actual output.
+Runtime error,False,False,True,"Traceback (most recent call last):
+  File ""<string>"", line 42, in <module>
+  File ""<generated-task>"", line 1, in <module>
+ZeroDivisionError: division by zero"
+Iteration limit,False,False,True,"Traceback (most recent call last):
+  File ""<string>"", line 42, in <module>
+  File ""<generated-task>"", line 1, in <module>
+  File ""<string>"", line 29, in safe_range
+RuntimeError: Iteration limit exceeded."
+Output size limit,False,False,True,Generated code exceeded the output limit.
+Unsupported task type,False,False,True,Cannot verify task type: short_answer
