@@ -11,6 +11,12 @@ from phronesis.repository import (
     get_mastery,
     update_mastery_record,
 )
+from phronesis.repository import (
+    create_learner,
+    get_learner,
+    create_mastery,
+    # keep the remaining imports
+)
 
 
 @pytest.fixture
@@ -89,3 +95,27 @@ def test_create_and_retrieve_task(db_path, loops_skill):
     assert retrieved_tasks[0].title == "Predict output"
     assert retrieved_tasks[0].skill_ids == [loops_skill.id]
     assert retrieved_tasks[0].hints == ["Add the two numbers."]
+
+def test_create_learner_prevents_sql_injection(db_path):
+    malicious_name = "'; DROP TABLE learners; --"
+
+    learner = create_learner(malicious_name, db_path)
+
+    retrieved = get_learner(learner.id, db_path)
+
+    assert retrieved is not None
+    assert retrieved.name == malicious_name
+
+    # Confirm that the learners table still exists.
+    import sqlite3
+
+    with sqlite3.connect(db_path) as connection:
+        result = connection.execute(
+            """
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table' AND name = 'learners'
+            """
+        ).fetchone()
+
+    assert result is not None
