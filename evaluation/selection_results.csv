@@ -1,0 +1,7 @@
+scenario,expected,actual
+Weakest skill prioritisation,loops-a,loops-a
+Uncompleted task prioritisation,loops-b,loops-b
+Fallback when weakest skill is exhausted,conditionals-a,conditionals-a
+Repetition when all tasks are attempted,loops-a,loops-a
+Equal mastery tie-breaking,conditionals-a,conditionals-a
+Default mastery without records,conditionals-a,conditionals-a
