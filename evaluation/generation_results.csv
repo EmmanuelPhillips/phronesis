@@ -1,0 +1,6 @@
+successful,tasks_returned,ollama_calls,generation_time_seconds,error,run_number
+True,5,1,72.60516733303666,,1
+True,5,1,75.55031650001183,,2
+True,5,1,79.44577129208483,,3
+True,5,1,80.60391745809466,,4
+True,5,1,83.08262825012207,,5
