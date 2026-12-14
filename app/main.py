@@ -1,4 +1,5 @@
 import time
+import os
 from uuid import uuid4
 
 import streamlit as st
@@ -28,9 +29,17 @@ st.set_page_config(
     layout="centered",
 )
 
+DEMO_MODE = os.getenv(
+        "PHRONESIS_DEMO_MODE",
+        "false",
+        ).lower() == "true"
+
 seed_database()
 
-LEARNER_ID = "local-learner"
+if "learner_id" not in st.session_state:
+    st.session_state.learner_id = f"learner-{uuid4()}"
+
+LEARNER_ID = st.session_state.learner_id
 
 learner = get_learner(LEARNER_ID)
 
@@ -45,70 +54,71 @@ if learner is None:
 # AI exercise generation
 # --------------------------------------------------
 
-with st.sidebar:
-    st.header("Generate exercises")
+if not DEMO_MODE:
+    with st.sidebar:
+        st.header("Generate exercises")
 
-    skills = get_all_skills()
+        skills = get_all_skills()
 
-    if not skills:
-        st.warning("No skills are currently available.")
+        if not skills:
+            st.warning("No skills are currently available.")
 
-    else:
-        skill_names = {
-            skill.name: skill.id
-            for skill in skills
-        }
+        else:
+            skill_names = {
+                skill.name: skill.id
+                for skill in skills
+            }
 
-        topic = st.text_input(
-            "Exercise topic",
-            placeholder="e.g. Python loops",
-        )
+            topic = st.text_input(
+                "Exercise topic",
+                placeholder="e.g. Python loops",
+            )
 
-        selected_skill = st.selectbox(
-            "Target skill",
-            options=list(skill_names.keys()),
-        )
+            selected_skill = st.selectbox(
+                "Target skill",
+                options=list(skill_names.keys()),
+            )
 
-        difficulty = st.selectbox(
-            "Difficulty",
-            options=[1, 2, 3],
-        )
+            difficulty = st.selectbox(
+                "Difficulty",
+                options=[1, 2, 3],
+            )
 
-        count = st.number_input(
-            "Number of exercises",
-            min_value=1,
-            max_value=5,
-            value=1,
-        )
+            count = st.number_input(
+                "Number of exercises",
+                min_value=1,
+                max_value=5,
+                value=1,
+            )
 
-        if st.button("Generate exercises"):
-            if not topic.strip():
-                st.warning("Please enter a topic.")
+            if st.button("Generate exercises"):
+                if not topic.strip():
+                    st.warning("Please enter a topic.")
 
-            else:
-                try:
-                    with st.spinner(
-                        "Generating and verifying exercises..."
-                    ):
-                        service = TaskGenerationService()
+                else:
+                    try:
+                        with st.spinner(
+                            "Generating and verifying exercises..."
+                        ):
+                            service = TaskGenerationService()
 
-                        generated_tasks = service.generate_and_save(
-                            topic=topic.strip(),
-                            skill_ids=[skill_names[selected_skill]],
-                            valid_skill_ids=set(skill_names.values()),
-                            difficulty=difficulty,
-                            count=count,
+                            generated_tasks = service.generate_and_save(
+                                topic=topic.strip(),
+                                skill_ids=[skill_names[selected_skill]],
+                                valid_skill_ids=set(skill_names.values()),
+                                difficulty=difficulty,
+                                count=count,
+                            )
+
+                        st.success(
+                            f"Successfully generated "
+                            f"{len(generated_tasks)} exercises!"
                         )
 
-                    st.success(
-                        f"Successfully generated "
-                        f"{len(generated_tasks)} exercises!"
-                    )
-
-                except Exception as error:
-                    st.error(
-                        f"Exercise generation failed: {error}"
-                    )
+                    except Exception as error:
+                        st.error(
+                            f"Exercise generation failed: {error}"
+                        )
 
 # --------------------------------------------------
 # Session state

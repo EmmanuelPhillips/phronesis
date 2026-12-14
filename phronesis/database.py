@@ -1,9 +1,13 @@
 import sqlite3
 from pathlib import Path
+import os
 
-
-DATABASE_PATH = Path(__file__).resolve().parent.parent / "data" / "phronesis.db"
-
+DATABASE_PATH = Path(
+    os.getenv(
+        "PHRONESIS_DB_PATH",
+        Path(__file__).resolve().parent.parent / "data" / "phronesis.db",
+    )
+)
 
 def get_connection(db_path: Path = DATABASE_PATH) -> sqlite3.Connection:
     """Create a connection to the Phronesis database."""
