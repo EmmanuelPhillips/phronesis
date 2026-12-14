@@ -29,10 +29,15 @@ st.set_page_config(
     layout="centered",
 )
 
-DEMO_MODE = os.getenv(
-        "PHRONESIS_DEMO_MODE",
-        "false",
-        ).lower() == "true"
+try:
+    demo_mode_setting = st.secrets.get("PHRONESIS_DEMO_MODE", None)
+except st.errors.StreamlitSecretNotFoundError:
+    demo_mode_setting = None
+
+if demo_mode_setting is None:
+    demo_mode_setting = os.getenv("PHRONESIS_DEMO_MODE", "false")
+
+DEMO_MODE = str(demo_mode_setting).lower() == "true"
 
 seed_database()
 
@@ -208,7 +213,7 @@ st.subheader(task.title)
 st.write(task.description)
 
 st.caption(
-    f"Difficulty: {task.difficulty}/5"
+    f"Difficulty: {task.difficulty}/3"
 )
 
 st.code(task.code, language="python")
