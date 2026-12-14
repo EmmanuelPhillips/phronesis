@@ -14,6 +14,7 @@ from phronesis.models import Attempt
 from phronesis.repository import (
     create_learner,
     get_learner,
+    get_learner_mastery,
     record_attempt,
 )
 from phronesis.seed import seed_database
@@ -159,12 +160,75 @@ st.title("Phronesis")
 st.caption("Adaptive programming practice")
 
 st.write(
-    f"Welcome, {learner.name}. "
-    "Your exercises adapt to your progress."
+    f"Welcome, {learner.name}."
 )
+
+st.markdown("""
+Phronesis is an adaptive programming practice platform
+designed to strengthen your understanding of code through
+short, targeted exercises.
+
+Rather than simply providing solutions, Phronesis encourages
+you to reason about how code works, predict its behaviour,
+and develop your programming knowledge over time.
+""")
+
+with st.expander("How does it work?"):
+    st.markdown("""
+    1. **Attempt an exercise:** Read the Python code and
+       predict its output or provide the requested answer.
+
+    2. **Use hints:** If you're stuck, reveal hints to help
+       guide your reasoning.
+
+    3. **Receive feedback:** Submit your answer to see
+       whether it is correct and understand the expected result.
+
+    4. **Build mastery:** Your performance influences your
+       estimated understanding of different programming skills.
+
+    5. **Adapt your practice:** Future exercises are selected
+       based on your estimated skill mastery.
+    """)
 
 st.divider()
 
+# --------------------------------------------------
+# Learner progress
+# --------------------------------------------------
+
+st.subheader("Your progress")
+
+skills = get_all_skills()
+mastery_records = get_learner_mastery(LEARNER_ID)
+
+mastery_by_skill = {
+    record.skill_id: record.probability_known
+    for record in mastery_records
+}
+
+if not mastery_records:
+    st.info(
+        "Complete some exercises to start building "
+        "your skill mastery."
+    )
+
+else:
+    for skill in skills:
+        probability = mastery_by_skill.get(
+            skill.id,
+            0.0,
+        )
+
+        st.write(f"**{skill.name}**")
+
+        st.progress(probability)
+
+        st.caption(
+            f"Estimated mastery: {probability:.1%}"
+        )
+
+st.divider()
 
 # --------------------------------------------------
 # Previous attempt feedback

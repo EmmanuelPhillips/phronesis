@@ -247,6 +247,32 @@ def get_mastery(
     )
 
 
+def get_learner_mastery(
+    learner_id: str,
+    db_path: Path = DATABASE_PATH,
+) -> list[Mastery]:
+    """Retrieve all mastery records for a learner."""
+
+    with closing(get_connection(db_path)) as connection:
+        rows = connection.execute(
+            """
+            SELECT learner_id, skill_id, probability_known
+            FROM mastery
+            WHERE learner_id = ?
+            ORDER BY skill_id
+            """,
+            (learner_id,),
+        ).fetchall()
+
+    return [
+        Mastery(
+            learner_id=row["learner_id"],
+            skill_id=row["skill_id"],
+            probability_known=row["probability_known"],
+        )
+        for row in rows
+    ]
+
 def create_mastery(
     learner_id: str,
     skill_id: str,
