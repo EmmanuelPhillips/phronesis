@@ -13,6 +13,7 @@ import streamlit as st
 from phronesis.models import Attempt
 from phronesis.repository import (
     create_learner,
+    delete_learner_data,
     get_learner,
     get_learner_mastery,
     record_attempt,
@@ -61,6 +62,9 @@ if learner is None:
         learner_id=LEARNER_ID,
     )
 
+if "data_deleted_message" in st.session_state:
+    st.success(st.session_state.data_deleted_message)
+    del st.session_state.data_deleted_message
 
 # --------------------------------------------------
 # AI exercise generation
@@ -131,6 +135,58 @@ if not DEMO_MODE:
                         st.error(
                             f"Exercise generation failed: {error}"
                         )
+
+# --------------------------------------------------
+# Privacy and data deletion
+# --------------------------------------------------
+
+if "confirm_delete_data" not in st.session_state:
+    st.session_state.confirm_delete_data = False
+
+with st.sidebar:
+    st.divider()
+    st.subheader("Privacy")
+
+    if not st.session_state.confirm_delete_data:
+        if st.button("Delete my data"):
+            st.session_state.confirm_delete_data = True
+            st.rerun()
+
+    else:
+        st.warning(
+            "This will permanently delete your learning history "
+            "and mastery progress. Shared exercises will remain."
+        )
+
+        confirm_col, cancel_col = st.columns(2)
+
+        with confirm_col:
+            if st.button("Confirm deletion", type="primary"):
+                deleted = delete_learner_data(LEARNER_ID)
+
+                # Start a fresh learner session.
+                st.session_state.learner_id = f"learner-{uuid4()}"
+
+                # Reset the current exercise and related state.
+                st.session_state.current_task_id = None
+                st.session_state.start_time = time.time()
+                st.session_state.hint_index = 0
+                st.session_state.hints_used = 0
+                st.session_state.last_result = None
+                st.session_state.confirm_delete_data = False
+
+                st.session_state.data_deleted_message = (
+                    "Your learning data has been deleted."
+                    if deleted
+                    else "No saved learning data was found."
+                )
+
+                st.rerun()
+
+        with cancel_col:
+            if st.button("Cancel"):
+                st.session_state.confirm_delete_data = False
+                st.rerun()
 
 # --------------------------------------------------
 # Session state

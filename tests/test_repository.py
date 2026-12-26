@@ -1,15 +1,21 @@
 import pytest
 
 from phronesis.database import initialize_database
-from phronesis.models import Skill, Task
+from phronesis.models import Attempt, Skill, Task
 from phronesis.repository import (
     create_learner,
     create_mastery,
     create_skill,
     create_task,
+    delete_learner_data,
     get_all_tasks,
     get_mastery,
     update_mastery_record,
+    record_attempt,
+    delete_learner_data,
+    get_learner,
+    get_learner_attempts,
+    get_learner_mastery,
 )
 from phronesis.repository import (
     create_learner,
@@ -119,3 +125,43 @@ def test_create_learner_prevents_sql_injection(db_path):
         ).fetchone()
 
     assert result is not None
+    
+def test_delete_learner_data(db_path, loops_skill):
+    learner, skill = _setup_learner_and_skill(db_path, loops_skill)
+
+    task = Task(
+        id="task-001",
+        title="Predict output",
+        description="What does the code print?",
+        code="print(2 + 2)",
+        task_type="predict_output",
+        difficulty=1,
+        expected_answer="4",
+        skill_ids=[skill.id],
+        hints=["Add the numbers."],
+    )
+    create_task(task, db_path)
+
+    attempt = Attempt(
+        id="attempt-001",
+        learner_id=learner.id,
+        task_id=task.id,
+        submitted_answer="4",
+        is_correct=True,
+        hints_used=0,
+        duration_seconds=10.0,
+    )
+    record_attempt(attempt, db_path)
+
+    create_mastery(learner.id, skill.id, 0.8, db_path)
+
+    deleted = delete_learner_data(learner.id, db_path)
+
+    assert deleted is True
+    assert get_learner(learner.id, db_path) is None
+    assert get_learner_attempts(learner.id, db_path) == []
+    assert get_learner_mastery(learner.id, db_path) == []
+
+    # Shared application data must remain.
+    assert len(get_all_tasks(db_path)) == 1
+    assert get_all_tasks(db_path)[0].id == task.id

@@ -343,3 +343,28 @@ def update_mastery_record(
         skill_id=skill_id,
         probability_known=probability_known,
     )
+def delete_learner_data(
+    learner_id: str,
+    db_path: Path = DATABASE_PATH,
+) -> bool:
+    """Delete a learner and all associated learning data."""
+
+    with closing(get_connection(db_path)) as connection:
+        try:
+            connection.execute(
+                "DELETE FROM attempts WHERE learner_id = ?",
+                (learner_id,),
+            )
+
+            cursor = connection.execute(
+                "DELETE FROM learners WHERE id = ?",
+                (learner_id,),
+            )
+
+            connection.commit()
+
+            return cursor.rowcount > 0
+
+        except Exception:
+            connection.rollback()
+            raise
