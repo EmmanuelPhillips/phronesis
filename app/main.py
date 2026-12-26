@@ -23,6 +23,7 @@ from phronesis.learner_service import update_learner_mastery
 from phronesis.task_selector import select_next_task
 from phronesis.evaluation import evaluate_task
 from phronesis.repository import get_all_skills
+from phronesis.knowledge_tracing import BKTParameters
 
 from phronesis.generation_service import TaskGenerationService
 
@@ -273,7 +274,7 @@ else:
     for skill in skills:
         probability = mastery_by_skill.get(
             skill.id,
-            0.0,
+            BKTParameters().initial_mastery,
         )
 
         st.write(f"**{skill.name}**")
